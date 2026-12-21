@@ -1,0 +1,4 @@
+{"id":"t1","score":0.2,"small_correct":1,"large_correct":1,"small_cost":1,"large_cost":5}
+{"id":"t2","score":0.4,"small_correct":0,"large_correct":1,"small_cost":1,"large_cost":5}
+{"id":"t3","score":0.8,"small_correct":0,"large_correct":1,"small_cost":1,"large_cost":5}
+{"id":"t4","score":0.95,"small_correct":0,"large_correct":0,"small_cost":1,"large_cost":5}
