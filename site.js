@@ -8,8 +8,17 @@ function draw(points) {
 }
 function render(r){
   if(r.schema_version!==1 || !Array.isArray(r.validation_frontier) || !r.validation_frontier.length || r.validation_frontier.some(p=>!valid(p)) || !valid(r.validation_choice) || !valid(r.test_selected) || !valid(r.test_small) || !valid(r.test_large)) throw Error("Invalid replay report");
+  if (!Number.isInteger(r.test_selected.n) || !Number.isInteger(r.validation_choice.n)
+      || !Number.isFinite(r.budget) || !Number.isFinite(r.validation_choice.threshold)
+      || !Number.isFinite(r.test_selected.large_fraction) || r.test_selected.large_fraction < 0
+      || r.test_selected.large_fraction > 1) throw Error("Missing replay settings");
   draw(r.validation_frontier); const m=$("metrics");m.replaceChildren();
   [["Validation threshold",r.validation_choice.threshold.toFixed(3)],["Test accuracy",r.test_selected.accuracy.toFixed(3)],["Test mean cost",r.test_selected.mean_cost.toFixed(3)],["Test large fraction",r.test_selected.large_fraction.toFixed(3)],["Test small accuracy",r.test_small.accuracy.toFixed(3)],["Test large accuracy",r.test_large.accuracy.toFixed(3)]].forEach(([label,value])=>{const card=document.createElement("div"),n=document.createElement("strong"),t=document.createElement("small");card.className="metric";n.textContent=value;t.textContent=label;card.append(n,t);m.append(card);});
+  if(valid(r.test_capped)){
+    const info=document.createElement("p");
+    info.textContent="With the batch cap, accuracy is "+r.test_capped.accuracy.toFixed(3)+", mean cost "+r.test_capped.mean_cost.toFixed(3);
+    m.append(info);
+  }
   $("status").textContent=`Validation n=${r.validation_choice.n}; test n=${r.test_selected.n}; validation budget ${r.budget}. Scores shown are from the selected report.`;
 }
 draw([]);

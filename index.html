@@ -1,2 +1,49 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adaptive Router Lab</title><link rel="stylesheet" href="site.css"><script src="site.js" defer></script></head><body>
-<div style="background:#123b37;color:white;text-align:center;padding:10px 12px;font:600 14px/1.5 system-ui"><a style="color:white;text-decoration:underline;text-underline-offset:3px" href="research.html">Research &amp; evaluation protocol ↗</a></div><header><a href="#" class="brand">R / LAB</a><nav><a href="#method">Method</a><a href="#desk">Report desk</a><a href="https://github.com/Rameshwor34/Adaptive-LLM-Router">Source ↗</a></nav></header><main><section class="hero"><p class="eyebrow">A6 · OFFLINE REPLAY</p><h1>Spend intelligence<br><em>where it matters.</em></h1><p class="lede">Replay a difficulty-based decision between two models. Measure the cost–quality tradeoff before taking a router into production.</p><a class="button" href="#desk">Open the report desk ↓</a><p class="note">No benchmark results claimed. Scores and paired outcomes are supplied externally.</p></section><section id="method" class="section"><p class="eyebrow">01 / EXPERIMENT DESIGN</p><h2>One decision, two routes.</h2><div class="steps"><article><b>01</b><h3>Score</h3><p>A pre-generation difficulty score ranks requests without using future answers.</p></article><article><b>02</b><h3>Select</h3><p>Choose a threshold on validation under a cost budget. Higher scores route to the large model.</p></article><article><b>03</b><h3>Freeze & test</h3><p>Replay the same threshold on held-out paired outcomes. Compare both fixed-model baselines.</p></article></div></section><section id="desk" class="section viewer"><p class="eyebrow">02 / REPORT DESK</p><h2>Bring the evidence.</h2><p>Load the JSON output of the replay CLI. Files stay in your browser. The frontier is computed on validation; held-out test is shown separately.</p><input type="file" id="file" accept=".json,application/json" aria-label="Choose a replay report"><p id="status" class="note" role="status">Waiting for a report.</p><div id="metrics" class="metrics"></div><div class="charts"><article><h3>Validation frontier</h3><p>Mean cost → accuracy. Only non-dominated thresholds.</p><svg id="chart" viewBox="0 0 500 300" role="img" aria-label="Validation cost accuracy frontier"></svg></article><article><h3>Interpret with care</h3><p>Costs must include scoring, tokens and retries. Validation selection can overfit, and a budget on validation does not guarantee test-time cost. Check subgroup performance, uncertainty and distribution shift before deployment.</p><a href="README.md">Read the study protocol ↗</a></article></div></section><section class="section closing"><p class="eyebrow">03 / SCOPE</p><h2>Routing is a hypothesis<br>to be tested.</h2><p>This toolkit is an offline replay, not a model-serving system or a reproduction of RouteLLM. Synthetic fixtures test mechanics only.</p><a href="https://arxiv.org/abs/2406.18665">Read RouteLLM ↗</a></section></main><footer><span>ADAPTIVE ROUTER LAB</span><span>Designed for reproducible inquiry.</span></footer></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Adaptive LLM Router</title><link rel="stylesheet" href="site.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+
+<main id="main"><header><strong>Adaptive LLM Router</strong><nav aria-label="Contents"><a href="#method">Routing rule</a><a href="#cap">Budget calculator</a><a href="#desk">Replay</a><a href="research.html">Validation notes</a></nav></header>
+<div class="opening"><h1>Which questions deserve the larger model?</h1><p>A router sees the question before either model answers. We trained it to predict whether the smaller model would fail, then checked if that signal improved the decisions we could afford.</p></div>
+<section id="method" class="ledger"><div><h2>Price the decision</h2><p>Assign the small model one unit and the large model 16. An escalation replaces one small call, adding 15 units. With a budget of 8.5 per question, half the requests can go to the larger model.</p>
+<p class="equation">Mean cost = 1 + 15 × share</p>
+<label for="cap">Mean budget · <b id="budget">8.5</b> units</label><input type="range" min="1" max="16" step=".5" value="8.5" id="cap">
+<output id="quota" aria-live="polite"></output><small>Calculated capacity for 153 requests. Costs approximate parameter ratios. They exclude token count, latency and pricing.</small></div>
+<div><h2>Check the held-out batch</h2><table><caption>153 questions · <a href="reports/paired.json">Paired replay</a></caption><tr><th>Policy</th><th>Correct</th><th>Mean cost</th></tr><tr><td>Always small</td><td>35</td><td>1.00</td></tr><tr class="highlight"><td>Threshold</td><td>66</td><td>8.84</td></tr><tr><td>Batch cap</td><td>65</td><td>8.45</td></tr><tr><td>Always large</td><td>97</td><td>16.00</td></tr></table>
+<p>The threshold sent 80 requests to the larger model. A follow-up cap kept the 76 highest-scoring eligible requests and lost one correct answer. The cap needs a fresh test.</p></div></section>
+<section id="desk"><div class="explore"><div><h2>Trace the frontier</h2><p>Each point is a validation policy. A policy stays on the frontier when no cheaper policy reaches its accuracy. Read the selected threshold’s held-out results below.</p>
+<button id="example">Load paired replay</button><label for="file">Or open a local replay JSON</label><input type="file" id="file" accept=".json,application/json"><div id="status" class="note" role="status">Awaiting a report.</div></div>
+<figure><svg id="chart" viewBox="0 0 500 300" role="img" aria-label="Validation mean cost on x and accuracy on y"></svg><figcaption>Mean cost per request → · Validation accuracy ↑<br>Points come from the selected report. Lines connect observed thresholds.</figcaption></figure></div>
+<div class="metrics" id="metrics"></div></section>
+<section><h2>Did the score help?</h2><p>The learned rule reached 43.14% accuracy. Random routing with the same expected large-model share would average 44.06% on these paired outcomes. The score predicts small-model failure. It does not directly predict when the larger model can correct that failure.</p>
+<p class="note">TruthfulQA validation questions were split internally into 484 training, 180 validation and 153 held-out questions. The Qwen2.5-0.5B base and Qwen3 8B configurations differ in decoding and prompt wrappers as well as size. <a href="reports/outcomes.csv">Inspect paired outcomes</a>.</p></section>
+<footer><nav><a href="https://github.com/Rameshwor34/Adaptive-LLM-Router#readme">Models and split protocol</a><a href="https://arxiv.org/abs/2406.18665">RouteLLM paper</a></nav></footer></main>
+<script src="site.js"></script>
+<script>
+const cap=document.getElementById('cap');
+function refresh(){
+ document.getElementById('budget').textContent=Number(cap.value).toFixed(1);
+ document.getElementById('quota').textContent=Math.floor(153*(Number(cap.value)-1)/15)+' of 153 large calls available';
+}
+cap.addEventListener('input',refresh);refresh();
+</script><script>
+const exampleButton = document.getElementById("example");
+exampleButton.addEventListener("click", async () => {
+  const message = document.getElementById("status");
+  const input = document.getElementById("file");
+  input.value = "";
+  input.disabled = exampleButton.disabled = true;
+  try {
+    const response = await fetch("reports/paired.json");
+    if (!response.ok) throw Error("Unavailable");
+    const report = await response.json();
+    message.textContent = "";
+    render(report);
+    message.textContent = "Source · reports/paired.json " + message.textContent;
+  } catch {
+    message.textContent = "Example unavailable. Choose a saved report below.";
+  } finally {
+    input.disabled = exampleButton.disabled = false;
+  }
+});
+</script>
+</body></html>
