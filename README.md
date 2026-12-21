@@ -1,6 +1,6 @@
 # Adaptive LLM Router — offline evaluation
 
-[**Open website**](https://rameshwor34.github.io/Adaptive-LLM-Router/)
+[**Open website**](https://rameshwor34.github.io/Adaptive-LLM-Router/) · [Research & protocol](https://rameshwor34.github.io/Adaptive-LLM-Router/research.html)
 
 A reproducible paired replay of difficulty-based routing between two models. A score available **before** generation decides which model receives each request. This repository evaluates an externally supplied score and paired outcomes; it does not yet train a router, serve models, or call APIs. No empirical model results are claimed. The example files are four-row synthetic fixtures, not a benchmark.
 
